@@ -53,7 +53,7 @@ export default async function Page(props: Props) {
   const w = await load(props);
   if (!w) notFound();
   const c = w.config;
-  const s = t(c.locale);
+  const s = t(c.locale, c.occasion);
   const rtl = c.locale === "ar";
   const d2 = c.design === 2;
   const ev = eventParts(c.date, c.locale);
