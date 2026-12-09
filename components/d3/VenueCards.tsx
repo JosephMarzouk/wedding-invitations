@@ -19,7 +19,7 @@ export default function VenueCards({ events, date, locale, city, strings: s }: P
           const secondary = ar ? (e.titleAr ? e.title : undefined) : e.titleAr;
           return (
             <article key={e.title + i} style={{ position: "relative", width: "min(480px,100%)", borderRadius: 22, overflow: "visible", background: "var(--primary)", color: "var(--text-on-dark)", boxShadow: "0 30px 50px -26px color-mix(in srgb, var(--shade) 80%, transparent)" }}>
-              <Sprig size={110} style={{ position: "absolute", top: -34, insetInlineStart: -26, zIndex: 1 }} rotate={i % 2 ? 140 : 110} flip={i % 2 === 1} />
+              <Sprig variant={i % 2 ? 3 : 2} size={110} hang={30} sway={i % 2 ? 8.5 : 7.5} style={{ position: "absolute", top: -34, insetInlineStart: -26, zIndex: 1 }} rotate={i % 2 ? 6 : -6} flip={i % 2 === 1} />
               {e.image && <img src={e.image} alt="" loading="lazy" style={{ display: "block", width: "100%", aspectRatio: "16 / 10", objectFit: "cover", borderRadius: "22px 22px 0 0" }} />}
               <div style={{ padding: "34px 26px 28px", display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
                 <div style={{ fontSize: 12, letterSpacing: ".34em", textTransform: "uppercase", color: "var(--accent)" }}>{e.type}</div>

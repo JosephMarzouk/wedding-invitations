@@ -43,7 +43,7 @@ export default function DesignNavy({ weddingId, c, s, rtl, dateLine, coupleLine,
       {c.features.rsvp && guest && <Reveal><Rsvp weddingId={weddingId} token={guest.token} guest={guest.guest} deadline={c.rsvp?.deadline} strings={s} /></Reveal>}
       {c.features.guestbook && (
         <Reveal>
-          <Guestbook weddingId={weddingId} coupleLine={coupleLine} bg={assetUrl(c.guestbook?.image ?? c.gallery.at(-1) ?? c.hero.image)} initial={messages} strings={s} />
+          <Guestbook weddingId={weddingId} coupleLine={coupleLine} bg="/d3/backgroundCastle.webp" bgFit="contain" initial={messages} strings={s} />
         </Reveal>
       )}
       {c.features.memories && (

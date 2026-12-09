@@ -137,6 +137,8 @@ html:has(.wedding[data-design="2"]) { background: #1A0A0C; }
 @keyframes sheen { 0% { transform: translateX(-160%) rotate(20deg); } 60%, 100% { transform: translateX(160%) rotate(20deg); } }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
 @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+/* Hanging flower sprays: a soft pendulum around the top of their thread. */
+@keyframes sway { 0%, 100% { transform: rotate(-2.4deg); } 50% { transform: rotate(2.4deg); } }
 @keyframes stamp { 0% { transform: scale(1.8) rotate(-12deg); opacity: 0; } 60% { transform: scale(.95) rotate(0); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes ring { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.7); opacity: 0; } }

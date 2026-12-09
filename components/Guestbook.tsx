@@ -28,9 +28,9 @@ export async function fetchMessages(weddingId: string) {
   return (data ?? []) as Message[];
 }
 
-type Props = { weddingId: string; coupleLine: string; bg: string; initial: Message[]; strings: Strings };
+type Props = { weddingId: string; coupleLine: string; bg: string; bgFit?: "cover" | "contain"; initial: Message[]; strings: Strings };
 
-export default function Guestbook({ weddingId, coupleLine, bg, initial, strings: s }: Props) {
+export default function Guestbook({ weddingId, coupleLine, bg, bgFit = "cover", initial, strings: s }: Props) {
   const [name, setName] = useState("");
   const [msg, setMsg] = useState("");
   const [errName, setErrName] = useState("");
@@ -52,7 +52,7 @@ export default function Guestbook({ weddingId, coupleLine, bg, initial, strings:
 
   return (
     <section style={{ position: "relative", padding: "120px 16px 140px", overflow: "hidden" }}>
-      <img src={bg} alt="" aria-hidden loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+      <img src={bg} alt="" aria-hidden loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: bgFit }} />
       {/* Dark fade over the photo, independent of the page's light theme, so the card below reads clearly. */}
       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, color-mix(in srgb, var(--shade) 18%, transparent) 0%, color-mix(in srgb, var(--shade) 55%, transparent) 35%, color-mix(in srgb, var(--shade) 80%, transparent) 100%)" }} />
 

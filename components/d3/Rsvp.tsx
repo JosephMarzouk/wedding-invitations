@@ -38,7 +38,7 @@ export default function Rsvp({ weddingId, token, guest, deadline, strings: s }: 
 
   return (
     <section id="rsvp" style={{ position: "relative", padding: "90px 16px 110px", background: "var(--bg-secondary)", overflow: "hidden" }}>
-      <Sprig size={170} style={{ position: "absolute", bottom: -30, insetInlineEnd: -40, opacity: .9 }} rotate={-20} flip />
+      <Sprig variant={3} size={170} sway={8} style={{ position: "absolute", bottom: -30, insetInlineEnd: -40, opacity: .95 }} rotate={-20} flip />
       <form onSubmit={submit} noValidate style={{ position: "relative", width: "min(480px,100%)", margin: "0 auto", padding: "38px 26px 32px", borderRadius: 24, background: "color-mix(in srgb, white 60%, var(--bg))", border: "1px solid var(--hairline)", display: "flex", flexDirection: "column", gap: 18, textAlign: "start" }}>
         <div style={{ textAlign: "center" }}>
           <h2 style={{ margin: 0, fontWeight: 400, fontSize: "clamp(26px,4vw,32px)", letterSpacing: ".08em", color: "var(--ink)" }}>{s.rsvpTitle}</h2>
