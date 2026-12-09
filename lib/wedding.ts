@@ -2,6 +2,9 @@ export type WeddingConfig = {
   /** Page design: 1 (default) = light stationery with full-screen doors, 2 = candlelit night with a sealed card,
    *  3 = navy & ivory with blue florals and an envelope opener. */
   design?: number;
+  /** What is being celebrated (default "wedding"). "engagement" swaps the few labels that say
+   *  wedding: the calendar event title, the events heading and the after-the-date line. */
+  occasion?: "wedding" | "engagement";
   couple: { a: string; b: string };
   date: string; // ISO with offset
   city: string;
@@ -195,4 +198,14 @@ const STRINGS = {
 };
 
 export type Strings = (typeof STRINGS)["en"];
-export const t = (locale: string): Strings => (locale === "ar" ? STRINGS.ar : STRINGS.en);
+
+// Overrides for an engagement party: only the strings that name the occasion.
+const ENGAGEMENT: Record<"en" | "ar", Partial<Strings>> = {
+  en: { wedding: "Engagement", eventsTitle: "The Engagement", justMarried: "Just engaged" },
+  ar: { wedding: "خطوبة", eventsTitle: "حفل الخطوبة", justMarried: "تمت الخطوبة" },
+};
+
+export const t = (locale: string, occasion: WeddingConfig["occasion"] = "wedding"): Strings => {
+  const lang = locale === "ar" ? "ar" : "en";
+  return occasion === "engagement" ? { ...STRINGS[lang], ...ENGAGEMENT[lang] } : STRINGS[lang];
+};
