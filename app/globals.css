@@ -75,6 +75,35 @@ body { margin: 0; -webkit-font-smoothing: antialiased; }
   --hairline: rgba(200, 163, 95, .45);
   --overlay: rgba(26, 10, 12, .65);
 }
+/* Design 3 — navy & ivory stationery with blue florals. Theme colors still come from the wedding
+   row (bg = ivory paper, ink = navy text, primary = deep navy fill, accent = gold-ish trim); this
+   layer fixes the system roles and the three bloom tints the floral sprigs are painted with. */
+/* Recommended row theme for the navy look: bg #F7F5EE (paper), ink #00224C, primary #00224C (navy),
+   accent #B58B2F (gold), fontLatin "Playfair Display", fontArabic "Amiri". Ivory #ECE4D8 is the second
+   surface and the text colour on navy. */
+.wedding[data-design="3"] {
+  --ivory: #ECE4D8;
+  --bg-secondary: var(--ivory);
+  --text-secondary: color-mix(in srgb, var(--ink) 72%, transparent);
+  --text-muted: color-mix(in srgb, var(--ink) 55%, transparent);
+  --text-on-dark: var(--ivory);
+  --font-script: "The Nautigal", "Pinyon Script", var(--font-latin), cursive;
+  --shade: color-mix(in srgb, var(--primary) 85%, black);
+  --seal: var(--accent);
+  --glow: color-mix(in srgb, var(--primary) 8%, transparent);
+  --hairline: color-mix(in srgb, var(--accent) 60%, transparent);
+  --overlay: color-mix(in srgb, var(--primary) 55%, transparent);
+  --bloom-1: color-mix(in srgb, var(--primary) 70%, #7FA4DA);
+  --bloom-2: color-mix(in srgb, var(--primary) 35%, #9DB9E6);
+  --bloom-3: color-mix(in srgb, var(--primary) 12%, #C9D8F0);
+  --leaf: color-mix(in srgb, #6E8579 75%, var(--primary));
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, color-mix(in srgb, white 35%, transparent), transparent 70%),
+    var(--bg);
+}
+.wedding[dir="rtl"] .w-flip { transform: scaleX(-1); }
+.wedding[data-design="3"] .w-glass { background: color-mix(in srgb, white 55%, var(--bg)); }
+
 /* No white flash on overscroll around a night page. */
 html:has(.wedding[data-design="2"]) { background: #1A0A0C; }
 .wedding a { color: var(--accent); }
