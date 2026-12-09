@@ -38,7 +38,7 @@ export default function DateCalendar({ iso, locale, strings: s, children }: Prop
 
   return (
     <section style={{ position: "relative", padding: "96px 16px 100px", background: "var(--bg)", overflow: "hidden" }}>
-      <Sprig size={150} style={{ position: "absolute", top: 20, insetInlineStart: -40, opacity: .9 }} rotate={100} />
+      <Sprig variant={1} size={130} hang={80} sway={7.5} rotate={-5} style={{ position: "absolute", top: 0, insetInlineStart: -28, opacity: .95 }} />
       <h2 className="w-h2">{s.countdownTitle}</h2>
 
       <div style={{ position: "relative", width: "min(420px,100%)", margin: "0 auto", padding: "28px 22px 26px", borderRadius: 22, background: "color-mix(in srgb, white 60%, var(--bg))", border: "1px solid var(--hairline)", boxShadow: "0 24px 50px -28px color-mix(in srgb, var(--shade) 50%, transparent)" }}>
