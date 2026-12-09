@@ -16,10 +16,12 @@ import Memories from "@/components/Memories";
 import Music from "@/components/Music";
 import Reveal from "@/components/Reveal";
 import ClosingNote from "@/components/ClosingNote";
+import DesignNavy from "@/components/d3/DesignNavy";
+import { getGuest } from "@/lib/rsvp";
 
 type Props = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ preview?: string | string[] }>;
+  searchParams: Promise<{ preview?: string | string[]; g?: string | string[] }>;
 };
 
 const getWedding = cache(async (slug: string, preview: string | null) => {
@@ -58,17 +60,23 @@ export default async function Page(props: Props) {
   const dateLine = `${ev.day} · ${ev.monthShort} · ${ev.year}`;
   const coupleLine = `${c.couple.a} & ${c.couple.b}`;
 
-  const [messages, memories] = await Promise.all([
+  // Personal RSVP link: /<slug>?g=<guest token>. Only design 3 has the RSVP section.
+  const g = (await props.searchParams).g;
+  const token = c.features.rsvp && c.design === 3 && typeof g === "string" ? g : null;
+
+  const [messages, memories, guest] = await Promise.all([
     c.features.guestbook
       ? supabase.from("messages").select("id,guest_name,body,created_at").eq("wedding_id", w.id).eq("approved", true).order("created_at", { ascending: false }).limit(50)
       : null,
     c.features.memories
       ? supabase.from("memories").select("id,storage_path,guest_name,created_at").eq("wedding_id", w.id).eq("approved", true).order("created_at", { ascending: false }).limit(60)
       : null,
+    token ? getGuest(w.id, token) : null,
   ]);
 
   const fontsHref =
     `https://fonts.googleapis.com/css2?family=Pinyon+Script` +
+    (c.design === 3 ? `&family=The+Nautigal:wght@400;700` : "") +
     `&family=${fontParam(c.theme.fontLatin)}:ital,wght@0,400;0,500;0,600;1,400` +
     `&family=${fontParam(c.theme.fontArabic)}:wght@400;700&display=swap`;
 
@@ -92,6 +100,9 @@ export default async function Page(props: Props) {
         </div>
       )}
 
+      {c.design === 3 ? (
+        <DesignNavy weddingId={w.id} c={c} s={s} rtl={rtl} dateLine={dateLine} coupleLine={coupleLine} messages={(messages?.data ?? []) as Message[]} memories={(memories?.data ?? []) as Memory[]} guest={token && guest ? { token, guest } : null} />
+      ) : (<>
       {d2 ? (
         <Invitation a={c.couple.a} b={c.couple.b} image={assetUrl(c.hero.image)} seal={c.hero.overlay ? assetUrl(c.hero.overlay) : undefined} hint={c.hero.scrollCue} rtl={rtl} />
       ) : (
@@ -129,6 +140,7 @@ export default async function Page(props: Props) {
           <ClosingNote text={s.waitingForYou} />
         </Reveal>
       )}
+      </>)}
       {c.music?.url && <Music src={remoteAssetUrl(c.music.url)} autoplayOnTap={c.music.autoplayOnTap} playLabel={s.playMusic} pauseLabel={s.pauseMusic} rtl={rtl} />}
     </div>
   );

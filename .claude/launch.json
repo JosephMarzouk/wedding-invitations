@@ -1,6 +1,13 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3000 }
+    { "name": "dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3000 },
+    {
+      "name": "verify",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "-p", "3010"],
+      "port": 3010,
+      "env": { "NEXT_PUBLIC_SUPABASE_URL": "https://placeholder.supabase.co", "NEXT_PUBLIC_SUPABASE_ANON_KEY": "placeholder" }
+    }
   ]
 }

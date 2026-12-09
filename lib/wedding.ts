@@ -1,5 +1,6 @@
 export type WeddingConfig = {
-  /** Page design: 1 (default) = light stationery with full-screen doors, 2 = candlelit night with a sealed card. */
+  /** Page design: 1 (default) = light stationery with full-screen doors, 2 = candlelit night with a sealed card,
+   *  3 = navy & ivory with blue florals and an envelope opener. */
   design?: number;
   couple: { a: string; b: string };
   date: string; // ISO with offset
@@ -14,6 +15,10 @@ export type WeddingConfig = {
   music: { url: string; autoplayOnTap: boolean };
   features: { guestbook: boolean; memories: boolean; rsvp: boolean };
   og: { image: string; description: string };
+  /** Design 3 only (all optional): the day's timeline, a dress-code card, and RSVP settings. */
+  schedule?: { time: string; title: string; titleAr?: string }[];
+  dressCode?: { text: string; textAr?: string; colors?: string[] };
+  rsvp?: { deadline?: string };
 };
 
 export type Wedding = {
@@ -64,6 +69,14 @@ export function eventParts(iso: string, locale: string) {
   };
 }
 
+/** Numeric year / month (0-11) / day of the wedding date in the couple's own timezone. */
+export function localYMD(iso: string) {
+  const m = /([+-])(\d\d):?(\d\d)$/.exec(iso);
+  const off = m ? (m[1] === "-" ? -1 : 1) * (+m[2] * 60 + +m[3]) * 60000 : 0;
+  const loc = new Date(new Date(iso).getTime() + off);
+  return { y: loc.getUTCFullYear(), m: loc.getUTCMonth(), d: loc.getUTCDate() };
+}
+
 /** "18:00" -> "6:00 PM" (or the locale's equivalent). */
 export const formatClock = (hhmm: string, locale: string) =>
   new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(
@@ -106,6 +119,24 @@ const STRINGS = {
     preview: "Preview",
     wedding: "Wedding",
     waitingForYou: "We are waiting for you",
+    tapToOpen: "Tap to open",
+    photoGallery: "Photo Gallery",
+    eventsTitle: "Ceremony & Reception",
+    at: "At",
+    scheduleTitle: "The Day",
+    dressCodeTitle: "Dress Code",
+    rsvpTitle: "Confirm attendance",
+    rsvpBy: "Kindly reply by",
+    attending: "Joyfully attending",
+    notAttending: "Regretfully declining",
+    plusOnes: "Guests coming with you",
+    noteOptional: "A note for the couple (optional)",
+    rsvpSend: "Send reply",
+    rsvpThanks: "Thank you — your reply was sent",
+    rsvpChange: "Change reply",
+    rsvpFailed: "Your reply couldn't be sent. Please try again.",
+    dear: "Dear",
+    errAttending: "Choose whether you can attend.",
   },
   ar: {
     kicker: "مع عائلتيهما",
@@ -142,6 +173,24 @@ const STRINGS = {
     preview: "معاينة",
     wedding: "زفاف",
     waitingForYou: "في انتظاركم",
+    tapToOpen: "اضغط للفتح",
+    photoGallery: "معرض الصور",
+    eventsTitle: "الحفل والاستقبال",
+    at: "الساعة",
+    scheduleTitle: "برنامج اليوم",
+    dressCodeTitle: "قواعد اللباس",
+    rsvpTitle: "تأكيد الحضور",
+    rsvpBy: "يرجى الرد قبل",
+    attending: "سأحضر بكل سرور",
+    notAttending: "أعتذر عن الحضور",
+    plusOnes: "عدد المرافقين",
+    noteOptional: "رسالة للعروسين (اختياري)",
+    rsvpSend: "أرسل الرد",
+    rsvpThanks: "شكراً لك — تم إرسال ردك",
+    rsvpChange: "تغيير الرد",
+    rsvpFailed: "تعذّر إرسال ردك. حاول مرة أخرى.",
+    dear: "عزيزي/عزيزتي",
+    errAttending: "اختر إن كنت ستحضر.",
   },
 };
 
