@@ -5,14 +5,29 @@ import { Sprig } from "./Florals";
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
-// A single painted asset does the whole trick. `envelope1background` is the envelope with its flap
-// standing open; measured off the artwork the fold line sits 384px down the 984px-tall image, so the
-// top 39% is the flap and the lower 61% is the front/body. We draw that one file twice — a static
-// body layer and a flap layer hinged at the fold line — so the flap can start folded edge-on (a
-// closed envelope) and swing open on scroll, without needing a second "cover" image.
+// One painted asset, `envelope1background` (851x984, transparent background), is cut into the
+// parts of a single physical envelope that share one hinge, so it moves like paper rather than as
+// separate pictures sliding about:
+//   back   - the whole lower body; its upper part is the inside of the envelope seen through the mouth
+//   pocket - the front panels (side flaps + bottom flap) clipped out of that same body, drawn over the
+//            photos so they genuinely come out from inside
+//   flap   - hinged on the fold line (384px down). Its inside face is the painted lace liner; its
+//            outside face is the same silhouette (taken from the asset's alpha) filled with the navy
+//            card stock. Closed, it is folded down over the mouth (180deg); opening swings it up
+//            through edge-on to standing open (0deg), shaded by its angle to the light.
+//   seal   - the painted gold seal, kept on top so the flap tip tucks under it when closed.
 const ASSET = "/d3/envelope1background.webp";
-const FOLD = 384 / 984; // flap share of the image height
+const W = 851, H = 984, FOLD_PX = 384;
+const FOLD = FOLD_PX / H; // flap share of the image height
 const BODY = 1 - FOLD; // body share of the image height
+// Front pocket outline in body-relative % (measured off the artwork): the side flaps meet the
+// bottom flap's top edge at x=290..565px, y=672px.
+const POCKET = `polygon(0 6.8%, ${(290 / W) * 100}% 48%, ${(565 / W) * 100}% 48%, 100% 6.8%, 100% 100%, 0 100%)`;
+// Seal box in full-image px.
+const SEAL = { x: 355, y: 670, w: 134, h: 134 };
+// Paper grain for the flap's outside face.
+const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 type Props = { a: string; b: string; dateLine: string; kicker: string; photos: [string, string]; hint: string; rtl: boolean };
 
@@ -24,11 +39,16 @@ export default function EnvelopeOpener({ a, b, dateLine, kicker, photos, hint, r
   const [reduced] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const p = reduced ? (raw < 0.35 ? 0 : 1) : raw;
 
-  const lift = clamp(p / 0.42, 0, 1); // flap swings from closed to open
-  const flap = -90 * (1 - lift); // -90deg = folded edge-on (closed), 0deg = open
-  const rise = clamp((p - 0.34) / 0.42, 0, 1); // cards slide out of the mouth
+  const open = ease(clamp((p - 0.02) / 0.4, 0, 1)); // flap: 0 = folded shut, 1 = standing open
+  const angle = -180 * (1 - open); // rotateX: -180 closed over the mouth, -90 edge-on toward you, 0 open
+  const flapUp = open > 0.5; // past edge-on the flap sits behind the photos
+  const rise = clamp((p - 0.36) / 0.44, 0, 1); // photos come up out of the pocket
   const r = 1 - (1 - rise) ** 3;
+  const fan = clamp((rise - 0.45) / 0.55, 0, 1); // ...and fan apart once clear of the pocket
   const names = clamp((p - 0.68) / 0.28, 0, 1); // names + date fade in
+  // light falls from above: each face darkens as it turns edge-on
+  const innerShade = 0.55 * clamp((1 - open) * 2, 0, 1);
+  const outerShade = 0.55 * clamp(open * 2, 0, 1);
 
   const photo = (src: string, i: number) => {
     const dir = (i === 0 ? -1 : 1) * (rtl ? -1 : 1);
@@ -36,18 +56,27 @@ export default function EnvelopeOpener({ a, b, dateLine, kicker, photos, hint, r
       <div
         key={i}
         style={{
-          position: "absolute", left: "50%", bottom: `${BODY * 100 - 7}%`, width: "40%", aspectRatio: "4 / 5", marginLeft: "-20%",
+          position: "absolute", left: "50%", bottom: "3%", width: "42%", aspectRatio: "4 / 5", marginLeft: "-21%",
           padding: "5px 5px 12px", background: "#fffdf8",
-          boxShadow: "0 1px 1px rgba(0,0,0,.08), 0 18px 30px -14px rgba(0,0,0,.45)",
-          opacity: clamp((p - 0.36) / 0.12, 0, 1),
-          transform: `translate(${(dir * r * 22).toFixed(1)}%, ${((1 - r) * 130).toFixed(1)}%) rotate(${(dir * (3 + r * 6)).toFixed(2)}deg)`,
-          zIndex: 2, pointerEvents: "none",
+          boxShadow: "0 1px 1px rgba(0,0,0,.08), 0 14px 24px -12px rgba(0,0,0,.5)",
+          transform: `translate(${(dir * (4 + fan * 20)).toFixed(1)}%, ${(42 - r * (i === 0 ? 116 : 108)).toFixed(1)}%) rotate(${(dir * (1.5 + fan * 6)).toFixed(2)}deg)`,
+          zIndex: i === 0 ? 1 : 2,
         }}
       >
         <img src={src} alt="" draggable={false} style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }} />
       </div>
     );
   };
+
+  // The flap's silhouette, from the asset's alpha (top FOLD of the image).
+  const flapMask: CSSProperties = {
+    WebkitMaskImage: `url(${ASSET})`, maskImage: `url(${ASSET})`,
+    WebkitMaskSize: "100% auto", maskSize: "100% auto",
+    WebkitMaskPosition: "0 0", maskPosition: "0 0",
+    WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat",
+  };
+  const face: CSSProperties = { position: "absolute", inset: 0, backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" };
+  const layer = (style: CSSProperties): CSSProperties => ({ position: "absolute", left: 0, right: 0, bottom: 0, height: `${BODY * 100}%`, ...style });
 
   return (
     <section ref={ref} style={{ position: "relative", height: "220vh", background: "var(--bg)" }}>
@@ -84,26 +113,59 @@ export default function EnvelopeOpener({ a, b, dateLine, kicker, photos, hint, r
           {/* contact shadow on the table */}
           <div style={{ position: "absolute", left: "7%", right: "7%", bottom: "-3%", height: "8%", borderRadius: "50%", background: "radial-gradient(ellipse at center, rgba(0,20,45,.35), transparent 70%)", filter: "blur(6px)", zIndex: 0 }} />
 
-          {/* flap: the top 39% of the asset, hinged at its bottom edge (the fold line). Edge-on at
-              -90deg it reads as a closed envelope; scrolling swings it up to 0deg. */}
+          {/* back of the envelope: the full painted body (its inside shows through the mouth) */}
+          <div aria-hidden style={layer({ overflow: "hidden", zIndex: 1 })}>
+            <img src={ASSET} alt="" draggable={false} style={{ position: "absolute", left: 0, bottom: 0, width: "100%", height: "auto", display: "block" }} />
+          </div>
+
+          {/* the flap, hinged on the fold line. Rendered behind the photos once it stands open. */}
           <div
             aria-hidden
             style={{
-              position: "absolute", left: 0, right: 0, top: 0, height: `${FOLD * 100}%`, overflow: "hidden", zIndex: 1,
-              transformOrigin: "bottom center", transform: `rotateX(${flap.toFixed(2)}deg)`, willChange: "transform",
+              position: "absolute", left: 0, right: 0, top: 0, height: `${FOLD * 100}%`, zIndex: flapUp ? 2 : 5,
+              transformOrigin: "50% 100%", transformStyle: "preserve-3d", transform: `rotateX(${angle.toFixed(2)}deg)`, willChange: "transform",
             }}
           >
-            <img src={ASSET} alt="" draggable={false} style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "auto", display: "block" }} />
+            {/* inside face: the painted lace liner */}
+            <div style={{ ...face, overflow: "hidden" }}>
+              <img src={ASSET} alt="" draggable={false} style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "auto", display: "block" }} />
+              <div style={{ position: "absolute", inset: 0, ...flapMask, background: "#000a18", opacity: innerShade }} />
+            </div>
+            {/* outside face: the same silhouette in navy card stock, mirrored so it folds down tip-first */}
+            <div style={{ ...face, transform: "rotateX(180deg)" }}>
+              <div style={{ position: "absolute", inset: 0, transform: "scaleY(-1)", ...flapMask, background: `${GRAIN}, linear-gradient(180deg, #0a1a33 0%, #0d1f3c 55%, #0b1b36 100%)` }}>
+                {/* a faint crease highlight along the hinge, darkening toward the tip */}
+                <div style={{ position: "absolute", inset: 0, background: "linear-gradient(0deg, rgba(255,255,255,.07), transparent 12%, transparent 70%, rgba(0,0,0,.18))" }} />
+                <div style={{ position: "absolute", inset: 0, background: "#000a18", opacity: outerShade }} />
+              </div>
+            </div>
           </div>
 
-          {/* photos slide out of the mouth: behind the body front, in front of the flap */}
-          {photos.map(photo)}
+          {/* shadow the closed flap casts onto the pocket */}
+          <div aria-hidden style={{ position: "absolute", left: "1%", right: "1%", top: `${FOLD * 100 + 1.5}%`, height: `${FOLD * 100}%`, zIndex: 4, clipPath: "polygon(0 0, 100% 0, 50% 100%)", background: "rgba(0,6,20,.6)", filter: "blur(4px)", opacity: clamp(1 - open * 2.5, 0, 1), pointerEvents: "none" }} />
 
-          {/* body: the lower 61% of the asset, always in place. With the flap folded it is the front
-              of a sealed envelope; its gold wax seal stays put through the whole animation. */}
-          <div aria-hidden style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: `${BODY * 100}%`, overflow: "hidden", zIndex: 3 }}>
+          {/* photos, tucked inside: between the back and the pocket front */}
+          <div aria-hidden style={{ position: "absolute", inset: 0, zIndex: 3, clipPath: "inset(-200% -60% 0 -60%)", pointerEvents: "none" }}>
+            {photos.map(photo)}
+          </div>
+
+          {/* pocket front: the side flaps and bottom flap, cut from the same painted body */}
+          <div aria-hidden style={layer({ overflow: "hidden", zIndex: 4, clipPath: POCKET })}>
             <img src={ASSET} alt="" draggable={false} style={{ position: "absolute", left: 0, bottom: 0, width: "100%", height: "auto", display: "block" }} />
           </div>
+
+          {/* the gold seal sits over everything, so the closed flap's tip tucks under it */}
+          <div
+            aria-hidden
+            style={{
+              position: "absolute", zIndex: 6, pointerEvents: "none",
+              left: `${(SEAL.x / W) * 100}%`, top: `${(SEAL.y / H) * 100}%`, width: `${(SEAL.w / W) * 100}%`, height: `${(SEAL.h / H) * 100}%`,
+              backgroundImage: `url(${ASSET})`, backgroundSize: `${(W / SEAL.w) * 100}% ${(H / SEAL.h) * 100}%`,
+              backgroundPosition: `${(SEAL.x / (W - SEAL.w)) * 100}% ${(SEAL.y / (H - SEAL.h)) * 100}%`,
+              WebkitMaskImage: "radial-gradient(ellipse 50% 50% at 50% 50%, #000 92%, transparent 100%)", maskImage: "radial-gradient(ellipse 50% 50% at 50% 50%, #000 92%, transparent 100%)",
+              filter: `drop-shadow(0 ${(2 * (1 - open)).toFixed(1)}px 2px rgba(0,0,0,.35))`,
+            }}
+          />
         </button>
 
         <div style={{ position: "relative", zIndex: 3, flexShrink: 0, opacity: names, transform: `translateY(${((1 - names) * 14).toFixed(1)}px)`, display: "flex", flexDirection: "column", alignItems: "center", minHeight: "1px" }}>
