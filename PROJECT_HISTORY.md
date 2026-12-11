@@ -1,6 +1,8 @@
 # Wedding Invitations: Project History & Decisions
 
-The record of everything built in this project between 11 Sep and 8 Oct 2026, and why. It was compiled from git history, the live Supabase schema and every Claude Code session on this repo. Last updated 2026-10-08.
+The record of everything built in this project between 11 Sep and 8 Oct 2026, and why, plus the Mina & Marley update of 11 Dec 2026. It was compiled from git history, the live Supabase schema and every Claude Code session on this repo. Last updated 2026-12-11.
+
+> **Gap:** design 3 "navy & ivory" and its envelope (PRs #2–#5, Oct–Dec) are not written up here yet. §2–§7 below describe the state of 8 Oct except where a section says otherwise.
 
 ---
 
@@ -68,6 +70,7 @@ This is a multi-tenant wedding-invitation website. One Next.js app serves every 
 | `demo` | c1fa1121-6505-4b57-a88a-48d214c54882 | 1 | Youssef & Mariam, photos at `/demo/...` |
 | `demo2` | d613542e-51d4-43b8-983f-b0ec898b6e51 | 2 | Same couple, night palette, photos at `/demo/...` |
 | `andrew-halla` | 05f352bf-1e25-4d17-b47a-abfd5b819377 | 2 | **First real client.** Andrew & Halla, 2026-11-03 18:00 Cairo, St. George Church, Heliopolis. Published |
+| `mina-marley` | ab502395-397e-40c2-81a2-ad9a569f111c | 3 | Mina & Marley **engagement** (`occasion: "engagement"`), 2027-01-23 18:30 Cairo, St. Mary Church, East Abbassia. **English** since 2026-12-11 (was Arabic). Published. See §4.11 |
 
 ---
 
@@ -89,6 +92,8 @@ This is a multi-tenant wedding-invitation website. One Next.js app serves every 
 | 09-15 | `4335198`, `ffd303e` (`design3-garden`, local only) | Designs become files behind a map; **Design 3 "garden"**. **Not merged, not pushed** |
 | 09-30 | `776367d` → merge `1d171de` | Save the Date opens the guest's calendar. Merged and deployed |
 | 09-30 → 10-08 | DB only | Andrew & Halla wedding created, photos uploaded, published, renamed |
+| 12-11 | DB only | Mina & Marley config switched from Arabic to English; `cover1` becomes the cover and WhatsApp image, `cover2` the first gallery photo |
+| 12-11 | `dfd59ba` → PR #6 `c23015a` | iOS Arabic letter-spacing fix, phone layout fixes, design 3 envelope photo order and spread, dress code hidden. Merged and deployed |
 
 ---
 
@@ -168,6 +173,18 @@ Joseph asked how to build whole new templates with different sections. His decis
 - The event lasts 4 hours. Text is escaped per RFC 5545, so a crafted title cannot inject extra calendar lines.
 - **Still open:** whether Android should get the `.ics` instead. That would help Samsung phones but break Pixel and stock Google Calendar phones. The recommendation was to keep the current behaviour; Joseph has not answered.
 
+### 4.11 Mina & Marley: English switch and iPhone fixes (2026-12-11, PR #6)
+Joseph's requests: make the invitation English, fix Arabic words that broke apart on iPhone ("العد التنازلي", "اختر من المعرض"), use `cover1` as the WhatsApp cover, put both covers in the envelope with `cover2` also first in the gallery, and hide the dress code.
+
+- **Config (DB only):** `locale: "en"`, English names, intro, event type ("Engagement Party"), RSVP deadline ("January 16") and `og.description`. `city` became `"Cairo"`, because the venue card prints `title, city` and "East Abbassia" was already in the title. `titleAr` was removed from the event, because in English the venue card shows it as a second line.
+- **Missing cover:** `hero.image` and `og.image` pointed at `<id>_cover.jpeg`, which was never uploaded (storage returns 400). That is why the WhatsApp link had no picture. Both now point at `<id>_cover1.jpeg`.
+- **Envelope photos (design 3):** the envelope shows `[gallery[0], hero.image]`, front photo first. The order was swapped at Joseph's request (it was `[hero, gallery[0]]`), and the photos fan out further (`6 + fan*36`% sideways, up to 8.5°) so they overlap less. This is shared design 3 code, so it applies to every design 3 row.
+- **iOS Arabic bug:** iOS Safari breaks Arabic letter joining whenever `letter-spacing` is not 0; other browsers ignore it for joined scripts. **Decision:** `.wedding:lang(ar), .wedding :lang(ar) { letter-spacing: 0 !important }` in `globals.css`. `!important` is needed to beat the inline `letterSpacing` on headings and labels. It protects every Arabic invitation, not just this one.
+- **Phone layout:** the memories buttons could push past the card, because flex items keep their min-content width. They now wrap (`flex: 1 1 150px; min-width: 0`). Under 480px and 360px, `.w-h2`, `.w-btn` and `.w-pill` get tighter tracking, so titles and button labels stay on one line down to 320px.
+- **Dress code:** commented out in `components/d3/DesignNavy.tsx` (all design 3 rows). The `dressCode` key stays in the config, so restoring the import and the line brings it back.
+- **Verified:** local preview at 375px and 320px (no horizontal overflow, no wrapped titles or buttons), every image path returns 200 from storage, and the live page has the new `og:image`, photo order and CSS rule. **Not yet checked on a real iPhone.**
+- **Access note:** the Supabase MCP connections were refused write (and read) access, so the config change was run by Joseph from `sql/mina-marley-english.sql`. The Vercel MCP needed team re-authorization; the deploy was confirmed from GitHub's Vercel status instead.
+
 ---
 
 ## 5. Assets and client onboarding
@@ -186,6 +203,8 @@ Joseph asked how to build whole new templates with different sections. His decis
 3. Joseph uploads the photos and MP3 using the flat names. **Check every file's size before publishing:** a 0-byte upload has happened, and the dashboard skips a re-upload when the name already exists.
 4. Share the `?preview=<preview_token>` link for review, then set `published=true`.
 5. WhatsApp caches link previews. After changing `og.image`, share the link with `?v=2`.
+   - **Every image path keeps the bucket prefix:** `wedding-assets/<id>_x.jpeg`. Without it, `assetUrl` requests `.../object/public/<id>_x.jpeg` and the image fails (400). This happened on Mina & Marley when the SQL was edited before running; `sql/mina-marley-fix-image-paths.sql` repaired it. After any config edit, check each path returns 200.
+   - **Design 3 images:** `hero.image` is the second envelope photo, `gallery[0]` the first envelope photo and the first gallery photo, and `og.image` the WhatsApp cover.
 6. Renaming a slug breaks the old link (`/andro-hala` now returns 404).
 
 ---
@@ -199,7 +218,7 @@ Joseph asked how to build whole new templates with different sections. His decis
 
 ---
 
-## 7. Open items (as of 2026-10-08)
+## 7. Open items (as of 2026-10-08; items 13–14 added 2026-12-11)
 
 1. **`design2-flatten` fixes are not live.** `5766f4f` (pale panels behind photos and names on design 2) and `b219f81` (shared soft name sweep) are on `design2-flatten` and `design3-garden` but **not on `master`**. That affects `/andrew-halla` (design 2).
 2. **`design3-garden` is local only:** unpushed, unreviewed, and 2 commits behind master (it should merge cleanly). There is no `demo3` row and no seed for `story`, `travel` or `faq`.
@@ -213,6 +232,8 @@ Joseph asked how to build whole new templates with different sections. His decis
 10. **`/` is still the Next.js starter page.**
 11. **Leftover files:** a test file `memories/c1fa1121-…/claude-test-upload.jpg` and some unrelated stock photos are still in the buckets.
 12. **Design 2 vine and seal art is low-resolution;** swap it if originals turn up.
+13. **Mina & Marley on a real iPhone:** the letter-spacing fix and the English layout were checked in a desktop browser at phone sizes only. Share the link with `?v=2` so WhatsApp shows the new cover.
+14. **This history skips design 3** (PRs #2–#5): its sections, envelope opener, RSVP and the `occasion` key are not written up yet.
 13. **6 `no-img-element` lint warnings** (accepted, §4.3).
 
 ---
