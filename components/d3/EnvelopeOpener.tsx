@@ -59,7 +59,7 @@ export default function EnvelopeOpener({ a, b, dateLine, kicker, photos, hint, r
           position: "absolute", left: "50%", bottom: "3%", width: "42%", aspectRatio: "4 / 5", marginLeft: "-21%",
           padding: "5px 5px 12px", background: "#fffdf8",
           boxShadow: "0 1px 1px rgba(0,0,0,.08), 0 14px 24px -12px rgba(0,0,0,.5)",
-          transform: `translate(${(dir * (4 + fan * 20)).toFixed(1)}%, ${(42 - r * (i === 0 ? 116 : 108)).toFixed(1)}%) rotate(${(dir * (1.5 + fan * 6)).toFixed(2)}deg)`,
+          transform: `translate(${(dir * (6 + fan * 36)).toFixed(1)}%, ${(42 - r * (i === 0 ? 116 : 108)).toFixed(1)}%) rotate(${(dir * (1.5 + fan * 7)).toFixed(2)}deg)`,
           zIndex: i === 0 ? 1 : 2,
         }}
       >

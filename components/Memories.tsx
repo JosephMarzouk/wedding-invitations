@@ -117,11 +117,11 @@ export default function Memories({ weddingId, coupleLine, dateLine, initial, str
         {err && <span role="alert" className="w-err">{err}</span>}
 
         {mode === "idle" && (
-          <div style={{ display: "flex", gap: 12 }}>
-            <button type="button" className="w-btn" onClick={openCamera} style={{ flex: 1 }}>{s.openCamera}</button>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+            <button type="button" className="w-btn" onClick={openCamera} style={{ flex: "1 1 150px", minWidth: 0 }}>{s.openCamera}</button>
             {/* No `capture` attribute here (unlike the old fallback) so the OS picker offers the
                 photo library, not just the camera — this is the "upload from gallery" path. */}
-            <label className="w-pill" style={{ flex: 1, cursor: "pointer", justifyContent: "center", padding: "16px 20px", position: "relative" }}>
+            <label className="w-pill" style={{ flex: "1 1 150px", minWidth: 0, cursor: "pointer", justifyContent: "center", textAlign: "center", padding: "16px 20px", position: "relative" }}>
               {s.chooseFromGallery}
               <input type="file" accept="image/*" onChange={(e) => onFile(e.target.files?.[0])} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0, cursor: "pointer" }} />
             </label>

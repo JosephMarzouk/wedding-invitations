@@ -9,7 +9,8 @@ import DateCalendar from "./DateCalendar";
 import PhotoCarousel from "./PhotoCarousel";
 import VenueCards from "./VenueCards";
 import Schedule from "./Schedule";
-import DressCode from "./DressCode";
+// Dress code section is switched off for now; restore this import and the line below to bring it back.
+// import DressCode from "./DressCode";
 import Rsvp from "./Rsvp";
 import type { Guest } from "@/lib/rsvp";
 
@@ -27,7 +28,7 @@ export default function DesignNavy({ weddingId, c, s, rtl, dateLine, coupleLine,
   const hero = assetUrl(c.hero.image);
   return (
     <>
-      <EnvelopeOpener a={c.couple.a} b={c.couple.b} dateLine={dateLine} kicker={s.saveTheDate} photos={[hero, gallery[0] ?? hero]} hint={c.hero.scrollCue || s.tapToOpen} rtl={rtl} />
+      <EnvelopeOpener a={c.couple.a} b={c.couple.b} dateLine={dateLine} kicker={s.saveTheDate} photos={[gallery[0] ?? hero, hero]} hint={c.hero.scrollCue || s.tapToOpen} rtl={rtl} />
       <Reveal><Intro heading={c.intro.heading} body={c.intro.body} /></Reveal>
       <Reveal>
         <DateCalendar iso={c.date} locale={c.locale} strings={s}>
@@ -38,7 +39,7 @@ export default function DesignNavy({ weddingId, c, s, rtl, dateLine, coupleLine,
         <VenueCards events={c.events.map((e) => ({ ...e, image: e.image && assetUrl(e.image) }))} date={c.date} locale={c.locale} city={c.city} strings={s} />
       </Reveal>
       {!!c.schedule?.length && <Reveal><Schedule items={c.schedule} locale={c.locale} strings={s} /></Reveal>}
-      {c.dressCode && <Reveal><DressCode dress={c.dressCode} locale={c.locale} strings={s} /></Reveal>}
+      {/* {c.dressCode && <Reveal><DressCode dress={c.dressCode} locale={c.locale} strings={s} /></Reveal>} */}
       <Reveal><PhotoCarousel photos={gallery} title={s.photoGallery} alt={coupleLine} rtl={rtl} /></Reveal>
       {c.features.rsvp && guest && <Reveal><Rsvp weddingId={weddingId} token={guest.token} guest={guest.guest} deadline={c.rsvp?.deadline} strings={s} /></Reveal>}
       {c.features.guestbook && (
